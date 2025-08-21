@@ -1,52 +1,59 @@
+// Flutter Imports
 import 'package:flutter/material.dart';
+
+// Package Imports
 import 'package:provider/provider.dart';
+
+// Project Imports
 import 'package:wow_classic_talent_calculator/model/talent.dart';
 import 'package:wow_classic_talent_calculator/provider/TalentProvider.dart';
 import 'package:wow_classic_talent_calculator/utils/size_config.dart';
-// import 'package:transparent_image/transparent_image.dart';
 
-//add ripple effect
-//https://medium.com/@RayLiVerified/create-a-rounded-image-icon-with-ripple-effect-in-flutter-eb0f4a720b90
-
-// Main widget for spell icons
 class SpellWidget extends StatefulWidget {
   final Talent talent;
   final String talentTreeName;
 
-  SpellWidget({this.talent, this.talentTreeName});
+  const SpellWidget({
+    required this.talent,
+    required this.talentTreeName,
+    Key? key,
+  }) : super(key: key);
 
   @override
   _SpellWidgetState createState() => _SpellWidgetState();
 }
 
 class _SpellWidgetState extends State<SpellWidget> {
-  final key = new GlobalKey();
-  var talentProvider;
-  int maxRank;
-  int currentRank;
-  String spellName;
-  String imgLocation;
+  final key = GlobalKey<TooltipState>();
+  late TalentProvider talentProvider;
+  int maxRank = 0;
+  int currentRank = 0;
+  String spellName = '';
+  String imgLocation = '';
 
   // show spell tooltip description on long press
   void _showDescription() {
-    final dynamic tooltip = key.currentState;
-    tooltip.ensureTooltipVisible();
+    key.currentState?.ensureTooltipVisible();
   }
 
   String _getDescription() {
-    int displayRank = currentRank - 1;
-    if (displayRank < 0) {
-      displayRank = 0;
-      return '${widget.talent.name}: ${widget.talent.ranks.rank[displayRank].description}';
+    final ranks = widget.talent.ranks.rank;
+    final idx = (currentRank - 1) < 0 ? 0 : (currentRank - 1);
+    if (ranks.isEmpty) return widget.talent.name;
+    final r = ranks[idx.clamp(0, ranks.length - 1)];
+    if (currentRank <= 0) {
+      return '${widget.talent.name}: ${r.description}';
     }
-    return 'Rank ${widget.talent.ranks.rank[displayRank].number}: ' +
-        widget.talent.ranks.rank[displayRank].description;
+    return 'Rank ${r.number}: ${r.description}';
   }
 
   // onTap, increase spell rank if it's not max and not over 60
   void _increaseRank() {
     talentProvider.increaseTalentPoints(
-        widget.talent, currentRank, widget.talentTreeName);
+      widget.talent,
+      currentRank,
+      widget.talentTreeName,
+    );
   }
 
   bool _checkSpellCanDecrease() {
@@ -62,8 +69,8 @@ class _SpellWidgetState extends State<SpellWidget> {
     // 2. if this talent has support spell, check if that support one is selected
     // if yes, cannot decrease
     for (final supportSpell in widget.talent.support) {
-      Talent dependencyTalent = talentProvider.findTalentByName(supportSpell);
-      if (dependencyTalent.points > 0) {
+      final dependencyTalent = talentProvider.findTalentByName(supportSpell);
+      if (dependencyTalent != null && dependencyTalent.points > 0) {
         return false;
       }
     }
@@ -72,36 +79,40 @@ class _SpellWidgetState extends State<SpellWidget> {
     // check widget talent spell tier,
     // then check total points in that tier
     // if have enough points, let decrease
-    int currentTier = widget.talent.tier;
-    Talent highestTalent =
-        talentProvider.findHighestTierSpell(widget.talentTreeName);
-    int highestTier = highestTalent.tier;
+    final currentTier = widget.talent.tier;
+    final highestTalent = talentProvider.findHighestTierSpell(
+      widget.talentTreeName,
+    );
+    final highestTier = highestTalent?.tier ?? currentTier;
 
     // if the decrease spell is not the highest tier
     if (currentTier < highestTier) {
       // then check for current tier, if enough points in the current tier to decrease
-      int requiredCurrentTierPoints = currentTier * 5;
-      int currentTierPoints =
-          talentProvider.findTierSum(currentTier, widget.talentTreeName);
-      if (requiredCurrentTierPoints >= currentTierPoints) {
-        return false;
-      }
-      // check for highest required points
-      int requiredNextTopTierPoints = (highestTier - 1) * 5;
-      int nextTopTierPoints =
-          talentProvider.findTierSum(highestTier - 1, widget.talentTreeName);
-      if (requiredNextTopTierPoints >= nextTopTierPoints) {
-        return false;
-      }
-    }
+      final requiredCurrentTierPoints = currentTier * 5;
+      final currentTierPoints = talentProvider.findTierSum(
+        currentTier,
+        widget.talentTreeName,
+      );
+      if (requiredCurrentTierPoints >= currentTierPoints) return false;
 
+      // check for highest required points
+      final requiredNextTopTierPoints = (highestTier - 1) * 5;
+      final nextTopTierPoints = talentProvider.findTierSum(
+        highestTier - 1,
+        widget.talentTreeName,
+      );
+      if (requiredNextTopTierPoints >= nextTopTierPoints) return false;
+    }
     return true;
   }
 
   void _decreaseRank() {
     if (_checkSpellCanDecrease()) {
       talentProvider.decreaseTalentPoints(
-          widget.talent, currentRank, widget.talentTreeName);
+        widget.talent,
+        currentRank,
+        widget.talentTreeName,
+      );
     } // else show toast to let user know cannot decrease
   }
 
@@ -129,8 +140,9 @@ class _SpellWidgetState extends State<SpellWidget> {
           foregroundDecoration: BoxDecoration(
             color: Colors.grey,
             backgroundBlendMode: BlendMode.saturation,
-            borderRadius:
-                BorderRadius.circular(14), // icon curve border magic number
+            borderRadius: BorderRadius.circular(
+              14,
+            ), // icon curve border magic number
           ),
           child: Ink.image(
             image: AssetImage(imgLocation),

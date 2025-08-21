@@ -1,10 +1,13 @@
+// Flutter Imports
 import 'package:flutter/material.dart';
+
+// Project Imports
 import 'package:wow_classic_talent_calculator/utils/colors.dart';
 
 class CardWidget extends StatelessWidget {
   final IconData icon;
   final String text;
-  CardWidget({this.icon, this.text});
+  CardWidget({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -15,16 +18,10 @@ class CardWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
             Container(
-                padding: EdgeInsets.only(right: 10),
-                child: Icon(
-                  icon,
-                  size: 40,
-                  color: kColorLightLicorice,
-                )),
-            Text(
-              text,
-              style: TextStyle(fontSize: 16, color: kColorLicorice),
-            )
+              padding: EdgeInsets.only(right: 10),
+              child: Icon(icon, size: 40, color: kColorLightLicorice),
+            ),
+            Text(text, style: TextStyle(fontSize: 16, color: kColorLicorice)),
           ],
         ),
       ),

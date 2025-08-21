@@ -3,9 +3,7 @@ class Position {
   final int row;
   final int column;
 
-  Position({
-    int row,
-    int column,
-  })  : row = row + 1,
-        column = column + 1;
+  Position({required int row, required int column})
+    : row = row + 1,
+      column = column + 1;
 }

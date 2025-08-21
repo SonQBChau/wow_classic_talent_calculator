@@ -1,5 +1,10 @@
+// Flutter Imports
 import 'package:flutter/material.dart';
+
+// Package Imports
 import 'package:provider/provider.dart';
+
+// Project Imports
 import 'package:wow_classic_talent_calculator/model/position.dart';
 import 'package:wow_classic_talent_calculator/model/talent.dart';
 import 'package:wow_classic_talent_calculator/provider/TalentProvider.dart';
@@ -12,10 +17,10 @@ class RightArrowWidget extends StatefulWidget {
   final String lengthType;
   final String dependencyTalent;
   RightArrowWidget({
-    @required this.startPosition,
-    @required this.endPosition,
-    @required this.lengthType,
-    @required this.dependencyTalent,
+    required this.startPosition,
+    required this.endPosition,
+    required this.lengthType,
+    required this.dependencyTalent,
   });
 
   @override
@@ -26,38 +31,40 @@ class _RightArrowWidgetState extends State<RightArrowWidget> {
   String arrowBodyImg = 'assets/Arrows/GreyArrowBody.png';
   String arrowHeadImg = 'assets/Arrows/GreyArrowHead.png';
   var talentProvider;
-  double arrowBodyTop;
-  double arrowBodyLeft;
-  double arrowBodyHeight;
-  double arrowBodyWidth;
-  double arrowHeadTop;
-  double arrowHeadLeft;
-  double arrowHeadHeight;
+  late double arrowBodyTop;
+  late double arrowBodyLeft;
+  late double arrowBodyHeight;
+  late double arrowBodyWidth;
+  late double arrowHeadTop;
+  late double arrowHeadLeft;
+  late double arrowHeadHeight;
 
   setEnable() {
-    Talent dependencyTalent =
-        talentProvider.findTalentByName(widget.dependencyTalent);
-    if (dependencyTalent != null) {
-      if (dependencyTalent.enable) {
-        setState(() {
-          arrowBodyImg = 'assets/Arrows/ArrowBody.png';
-          arrowHeadImg = 'assets/Arrows/ArrowHead.png';
-        });
-      } else {
-        arrowBodyImg = 'assets/Arrows/GreyArrowBody.png';
-        arrowHeadImg = 'assets/Arrows/GreyArrowHead.png';
-      }
+    Talent dependencyTalent = talentProvider.findTalentByName(
+      widget.dependencyTalent,
+    );
+    if (dependencyTalent.enable) {
+      setState(() {
+        arrowBodyImg = 'assets/Arrows/ArrowBody.png';
+        arrowHeadImg = 'assets/Arrows/ArrowHead.png';
+      });
+    } else {
+      arrowBodyImg = 'assets/Arrows/GreyArrowBody.png';
+      arrowHeadImg = 'assets/Arrows/GreyArrowHead.png';
     }
   }
 
   void _calculatePositions() {
-    arrowBodyTop = SizeConfig.cellSize * widget.startPosition.row -
+    arrowBodyTop =
+        SizeConfig.cellSize * widget.startPosition.row -
         SizeConfig.cellSize / 1.6;
-    arrowBodyLeft = SizeConfig.cellSize * widget.startPosition.column -
+    arrowBodyLeft =
+        SizeConfig.cellSize * widget.startPosition.column -
         SizeConfig.cellSize / 7;
     arrowBodyHeight = kArrowWidthSize;
     arrowBodyWidth = 0;
-    arrowHeadTop = SizeConfig.cellSize * widget.endPosition.row -
+    arrowHeadTop =
+        SizeConfig.cellSize * widget.endPosition.row -
         SizeConfig.cellSize / 1.6;
     arrowHeadLeft = SizeConfig.cellSize * widget.startPosition.column;
     arrowHeadHeight = kArrowWidthSize;
@@ -86,29 +93,25 @@ class _RightArrowWidgetState extends State<RightArrowWidget> {
           top: arrowBodyTop,
           left: arrowBodyLeft,
           child: Container(
-              width: arrowBodyWidth,
-              height: arrowBodyHeight,
-              child: RotatedBox(
-                quarterTurns: 1,
-                child: Image.asset(
-                  arrowBodyImg,
-                  fit: BoxFit.fill,
-                ),
-              )),
+            width: arrowBodyWidth,
+            height: arrowBodyHeight,
+            child: RotatedBox(
+              quarterTurns: 1,
+              child: Image.asset(arrowBodyImg, fit: BoxFit.fill),
+            ),
+          ),
         ),
         Positioned(
           top: arrowHeadTop,
           left: arrowHeadLeft,
           child: Container(
-              height: arrowHeadHeight,
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: Image.asset(
-                  arrowHeadImg,
-                  fit: BoxFit.fill,
-                ),
-              )),
-        )
+            height: arrowHeadHeight,
+            child: RotatedBox(
+              quarterTurns: 3,
+              child: Image.asset(arrowHeadImg, fit: BoxFit.fill),
+            ),
+          ),
+        ),
       ],
     );
   }

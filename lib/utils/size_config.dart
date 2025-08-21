@@ -1,43 +1,59 @@
+// Flutter Imports
 import 'package:flutter/widgets.dart';
-import 'package:wow_classic_talent_calculator/utils/constants.dart';
 
+// Project Imports
+import 'package:wow_classic_talent_calculator/utils/constants.dart';
 
 //https://medium.com/flutter-community/flutter-effectively-scale-ui-according-to-different-screen-sizes-2cb7c115ea0a
 
 class SizeConfig {
-  static MediaQueryData _mediaQueryData;
-  /// the width of screen size
-  static double screenWidth;
-  /// the height of screen size
-  static double screenHeight;
-  /// the size of screen size
-  static Size screenSize;
-  /// the actual width size after safeArea
-  static double safeAreaScreenWidth;
-  /// the actual height size after safeArea
-  static double safeAreaScreenHeight;
-  ///width divide by 100
-  static double blockSizeHorizontal;
-  ///height divide by 100
-  static double blockSizeVertical;
-  ///width of safeArea
-  static double _safeAreaHorizontal;
-  ///height of safeArea
-  static double _safeAreaVertical;
-  ///width after safeAre divide by 100
-  static double safeBlockHorizontal;
-  ///height after safeAre divide by 100
-  static double safeBlockVertical;
-  ///the width of icon cell of the [DetailScreen]
-  static double cellSize;
+  static late MediaQueryData _mediaQueryData;
 
+  /// the width of screen size
+  static late double screenWidth;
+
+  /// the height of screen size
+  static late double screenHeight;
+
+  /// the size of screen size
+  static late Size screenSize;
+
+  /// the actual width size after safeArea
+  static late double safeAreaScreenWidth;
+
+  /// the actual height size after safeArea
+  static late double safeAreaScreenHeight;
+
+  ///width divide by 100
+  static late double blockSizeHorizontal;
+
+  ///height divide by 100
+  static late double blockSizeVertical;
+
+  ///width of safeArea
+  static late double _safeAreaHorizontal;
+
+  ///height of safeArea
+  static late double _safeAreaVertical;
+
+  ///width after safeAre divide by 100
+  static late double safeBlockHorizontal;
+
+  ///height after safeAre divide by 100
+  static late double safeBlockVertical;
+
+  ///the width of icon cell of the [DetailScreen]
+  static late double cellSize;
 
   void init(BuildContext context) {
     _mediaQueryData = MediaQuery.of(context);
+
     /// the width of screen size
     screenWidth = _mediaQueryData.size.width;
+
     /// the height of screen size
     screenHeight = _mediaQueryData.size.height;
+
     /// the size of screen size
     screenSize = _mediaQueryData.size;
 
@@ -46,8 +62,10 @@ class SizeConfig {
     blockSizeVertical = screenHeight / 100;
 
     /// the width and height of safeArea
-    _safeAreaHorizontal = _mediaQueryData.padding.left + _mediaQueryData.padding.right;
-    _safeAreaVertical = _mediaQueryData.padding.top + _mediaQueryData.padding.bottom;
+    _safeAreaHorizontal =
+        _mediaQueryData.padding.left + _mediaQueryData.padding.right;
+    _safeAreaVertical =
+        _mediaQueryData.padding.top + _mediaQueryData.padding.bottom;
 
     /// divide safeArea screens into 100 equal blocks, used for calculation
     safeBlockHorizontal = (screenWidth - _safeAreaHorizontal) / 100;
@@ -59,6 +77,5 @@ class SizeConfig {
 
     /// the width of cell of the [DetailScreen], calculate upon init.
     cellSize = (screenWidth - kTalentScreenTwoPadding) / NUM_COLS;
-
   }
 }

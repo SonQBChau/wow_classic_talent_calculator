@@ -1,11 +1,12 @@
+// Dart Imports
 import 'dart:convert';
 
+// Flutter Imports
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+// Project Imports
 import 'package:wow_classic_talent_calculator/HomeScreen/home_screen.dart';
-import 'package:wow_classic_talent_calculator/model/talent.dart';
 
 ///https://flutter.dev/docs/cookbook/networking/fetch-data
 /// This widget use to load json 1 time only and pass to home screen

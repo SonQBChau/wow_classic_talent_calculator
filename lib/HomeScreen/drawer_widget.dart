@@ -1,6 +1,12 @@
+// Flutter Imports
 import 'package:flutter/material.dart';
+
+// Package Imports
 import 'package:shared_preferences/shared_preferences.dart';
+
+// Project Imports
 import 'package:wow_classic_talent_calculator/utils/colors.dart';
+import 'package:wow_classic_talent_calculator/provider/provider_setup.dart';
 
 class DrawerWidget extends StatefulWidget {
   @override
@@ -8,37 +14,34 @@ class DrawerWidget extends StatefulWidget {
 }
 
 class _DrawerWidgetState extends State<DrawerWidget> {
-  bool isSwitched;
-  SharedPreferences prefs;
+  bool? isSwitchedLocal;
+  SharedPreferences? prefs;
 
-  Future loadSharedPreferences() async {
+  Future<void> loadSharedPreferences() async {
     prefs = await SharedPreferences.getInstance();
-    bool val = prefs.getBool('maxIncreaseOnTap') ?? true;
+    final val = prefs!.getBool('maxIncreaseOnTap') ?? true;
     setState(() {
-      isSwitched = val;
+      isSwitchedLocal = val;
+      isSwitched = val; // update global used in TalentProvider
     });
   }
 
-  void handleOnSwitch(value) {
+  void handleOnSwitch(bool value) {
     setState(() {
+      isSwitchedLocal = value;
       isSwitched = value;
     });
-    // save to storage
-    prefs.setBool('maxIncreaseOnTap', value);
+    prefs?.setBool('maxIncreaseOnTap', value);
   }
 
   Widget _buildSwitch() {
-    if (isSwitched != null) {
-      return Container(
-        // width: 30,
-        child: Switch(
-            value: isSwitched,
-            onChanged: (value) {
-              handleOnSwitch(value);
-            },
-            activeTrackColor: kColorSelectiveYellow.withOpacity(0.5),
-            activeColor: kColorSelectiveYellow,
-            inactiveThumbColor: kColorSelectiveYellow.withOpacity(0.5)),
+    if (isSwitchedLocal != null) {
+      return Switch(
+        value: isSwitchedLocal!,
+        onChanged: handleOnSwitch,
+        activeTrackColor: kColorSelectiveYellow.withOpacity(0.5),
+        activeColor: kColorSelectiveYellow,
+        inactiveThumbColor: kColorSelectiveYellow.withOpacity(0.5),
       );
     } else {
       return Container();
@@ -46,7 +49,7 @@ class _DrawerWidgetState extends State<DrawerWidget> {
   }
 
   @override
-  initState() {
+  void initState() {
     super.initState();
     loadSharedPreferences();
   }
@@ -63,28 +66,18 @@ class _DrawerWidgetState extends State<DrawerWidget> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            SizedBox(
-              height: 60,
-            ),
+            SizedBox(height: 60),
             Text(
               'Settings',
-              style: TextStyle(
-                color: kColorSelectiveYellow,
-                fontSize: 24,
-              ),
+              style: TextStyle(color: kColorSelectiveYellow, fontSize: 24),
             ),
-            SizedBox(
-              height: 20,
-            ),
+            SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Text(
                   'Max points on tap',
-                  style: TextStyle(
-                    color: kColorSelectiveYellow,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: kColorSelectiveYellow, fontSize: 16),
                 ),
                 _buildSwitch(),
               ],

@@ -1,5 +1,10 @@
+// Flutter Imports
 import 'package:flutter/material.dart';
+
+// Package Imports
 import 'package:provider/provider.dart';
+
+// Project Imports
 import 'package:wow_classic_talent_calculator/model/position.dart';
 import 'package:wow_classic_talent_calculator/model/talent.dart';
 import 'package:wow_classic_talent_calculator/provider/TalentProvider.dart';
@@ -11,12 +16,13 @@ class ArrowWidget extends StatefulWidget {
   final Position endPosition;
   final String lengthType;
   final String dependencyTalent;
-  ArrowWidget({
-    @required this.startPosition,
-    @required this.endPosition,
-    @required this.lengthType,
-    @required this.dependencyTalent,
-  });
+  const ArrowWidget({
+    required this.startPosition,
+    required this.endPosition,
+    required this.lengthType,
+    required this.dependencyTalent,
+    Key? key,
+  }) : super(key: key);
 
   @override
   _ArrowWidgetState createState() => _ArrowWidgetState();
@@ -25,18 +31,20 @@ class ArrowWidget extends StatefulWidget {
 class _ArrowWidgetState extends State<ArrowWidget> {
   String arrowBodyImg = 'assets/Arrows/GreyArrowBody.png';
   String arrowHeadImg = 'assets/Arrows/GreyArrowHead.png';
-  var talentProvider;
-  double arrowBodyTop;
-  double arrowBodyLeft;
-  double arrowBodyWidth;
-  double arrowBodyHeight;
-  double arrowHeadTop;
-  double arrowHeadLeft;
-  double arrowHeadWidth;
+  late TalentProvider talentProvider;
+
+  late double arrowBodyTop;
+  late double arrowBodyLeft;
+  late double arrowBodyWidth;
+  late double arrowBodyHeight;
+  late double arrowHeadTop;
+  late double arrowHeadLeft;
+  late double arrowHeadWidth;
 
   setEnable() {
-    Talent dependencyTalent =
-        talentProvider.findTalentByName(widget.dependencyTalent);
+    Talent? dependencyTalent = talentProvider.findTalentByName(
+      widget.dependencyTalent,
+    );
     if (dependencyTalent != null) {
       if (dependencyTalent.enable) {
         setState(() {
@@ -51,14 +59,17 @@ class _ArrowWidgetState extends State<ArrowWidget> {
   }
 
   void _calculatePositions() {
-    arrowBodyTop = SizeConfig.cellSize * widget.startPosition.row -
+    arrowBodyTop =
+        SizeConfig.cellSize * widget.startPosition.row -
         SizeConfig.cellSize / 7;
-    arrowBodyLeft = SizeConfig.cellSize * widget.startPosition.column -
+    arrowBodyLeft =
+        SizeConfig.cellSize * widget.startPosition.column -
         SizeConfig.cellSize / 1.6;
     arrowBodyWidth = kArrowWidthSize;
     arrowBodyHeight = 0;
     arrowHeadTop = SizeConfig.cellSize * (widget.endPosition.row - 1);
-    arrowHeadLeft = SizeConfig.cellSize * widget.startPosition.column -
+    arrowHeadLeft =
+        SizeConfig.cellSize * widget.startPosition.column -
         SizeConfig.cellSize / 1.6;
     arrowHeadWidth = kArrowWidthSize;
 
@@ -89,23 +100,19 @@ class _ArrowWidgetState extends State<ArrowWidget> {
           top: arrowBodyTop,
           left: arrowBodyLeft,
           child: Container(
-              width: arrowBodyWidth,
-              height: arrowBodyHeight,
-              child: Image.asset(
-                arrowBodyImg,
-                fit: BoxFit.fill,
-              )),
+            width: arrowBodyWidth,
+            height: arrowBodyHeight,
+            child: Image.asset(arrowBodyImg, fit: BoxFit.fill),
+          ),
         ),
         Positioned(
           top: arrowHeadTop,
           left: arrowHeadLeft,
           child: Container(
-              width: arrowHeadWidth,
-              child: Image.asset(
-                arrowHeadImg,
-                fit: BoxFit.fill,
-              )),
-        )
+            width: arrowHeadWidth,
+            child: Image.asset(arrowHeadImg, fit: BoxFit.fill),
+          ),
+        ),
       ],
     );
   }

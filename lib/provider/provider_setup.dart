@@ -1,46 +1,29 @@
-import 'package:provider/provider.dart';
+// Package Imports
+import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// import 'core/models/user.dart';
-// import 'core/services/api.dart';
-
-List<SingleChildCloneableWidget> providers = [
+List<SingleChildWidget> providers = [
   ...independentServices,
   ...dependentServices,
-  ...uiConsumableProviders
+  ...uiConsumableProviders,
 ];
 
-List<SingleChildCloneableWidget> independentServices = [
-  // Provider<Future<bool>>.value(value: getSharedPreferences())
-];
+List<SingleChildWidget> independentServices = [];
 
-Future<bool> getSharedPreferences() async {
-  // SharedPreferences prefs = await SharedPreferences.getInstance();
-  // bool val = prefs.getBool('maxIncreaseOnTap') ?? true;
-  // return val;
+Future<void> getSharedPreferences() async {
+  // No-op in this setup. Use Drawer to load and mutate the global.
 }
 
-List<SingleChildCloneableWidget> dependentServices = [
-  // ProxyProvider<Api, AuthenticationService>(
-  //   builder: (context, api, authenticationService) =>
-  //       AuthenticationService(api: api),
-  // )
-];
+List<SingleChildWidget> dependentServices = [];
 
-List<SingleChildCloneableWidget> uiConsumableProviders = [
-  // StreamProvider<User>(
-  //   builder: (context) =>
-  //       Provider.of<AuthenticationService>(context, listen: false).user,
-  // )
-];
+List<SingleChildWidget> uiConsumableProviders = [];
 
-bool isSwitched;
-SharedPreferences prefs;
-Future loadSharedPreferences() async {
+// Global toggle used by TalentProvider.increaseTalentPoints
+bool isSwitched = true;
+
+SharedPreferences? prefs;
+Future<void> loadSharedPreferences() async {
   prefs = await SharedPreferences.getInstance();
-  bool val = prefs.getBool('maxIncreaseOnTap') ?? true;
+  final val = prefs!.getBool('maxIncreaseOnTap') ?? true;
   isSwitched = val;
-  // setState(() {
-  //   isSwitched = val;
-  // });
 }
